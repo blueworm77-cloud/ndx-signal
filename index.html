@@ -269,8 +269,8 @@ canvas{max-height:130px;}
     </div>
   </div>
 
-  <!-- API KEY 설정 -->
-  <div class="api-setup" id="apiSetup">
+  <!-- API KEY 설정 (구버전, 숨김) -->
+  <div class="api-setup" id="apiSetupOld" style="display:none">
     <div class="api-setup-title">⚙ Alpha Vantage API 키 설정</div>
     <p>
       무료 API 키가 필요합니다.<br>
@@ -358,6 +358,27 @@ canvas{max-height:130px;}
     </button>
   </div>
 
+  <!-- API 설정 버튼 (항상 보임) -->
+  <button class="btn" style="width:100%;margin-bottom:12px;border-color:rgba(255,204,0,.3);color:var(--buf);" onclick="showApiSetting()">
+    <span class="btn-icon">⚙</span>API 키 설정 / 변경
+  </button>
+
+  <!-- API KEY 설정 패널 (토글) -->
+  <div class="api-setup" id="apiSetup" style="display:none">
+    <div class="api-setup-title">⚙ Alpha Vantage API 키 설정</div>
+    <p>
+      무료 API 키가 필요합니다.<br>
+      <a href="https://www.alphavantage.co/support/#api-key" target="_blank">
+        👉 alphavantage.co 에서 무료 발급
+      </a> (이메일만 입력, 30초 소요)
+    </p>
+    <div class="api-input-row">
+      <input class="api-input" id="apiKeyInput2" type="text" placeholder="API 키를 입력하세요..." autocomplete="off" spellcheck="false">
+      <button class="api-save-btn" onclick="saveApiKey2()">저장</button>
+    </div>
+    <div class="api-status" id="apiStatus2"></div>
+  </div>
+
   <div class="disc">
     ⚠ 버퍼 ±5% · 종가 기준 · 다음날 시가 매수 권장 · 투자 손실 책임은 본인에게 있습니다
   </div>
@@ -391,22 +412,38 @@ setInterval(tick,1000); tick();
 let API_KEY = localStorage.getItem('av_api_key') || '';
 
 function saveApiKey() {
-  const val = document.getElementById('apiKeyInput').value.trim();
+  // 상단 입력창 (최초 진입 시) - 현재 미사용, 하단 버튼으로 통일
+}
+
+// 하단 ⚙ 버튼 토글
+function showApiSetting() {
+  const panel = document.getElementById('apiSetup');
+  const isHidden = panel.style.display === 'none' || panel.style.display === '';
+  panel.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) {
+    document.getElementById('apiKeyInput2').value = API_KEY || '';
+    setTimeout(()=>panel.scrollIntoView({behavior:'smooth'}), 100);
+  }
+}
+
+// 하단 패널 저장
+function saveApiKey2() {
+  const val = document.getElementById('apiKeyInput2').value.trim();
   if (!val) { showToast('API 키를 입력해주세요'); return; }
   API_KEY = val;
   localStorage.setItem('av_api_key', val);
-  document.getElementById('apiStatus').innerHTML =
-    '<span style="color:var(--bull)">✓ 저장됨</span>';
-  showToast('API 키 저장 완료!');
-  setTimeout(()=>{ document.getElementById('apiSetup').style.display='none'; }, 800);
-  loadData();
+  document.getElementById('apiStatus2').innerHTML = '<span style="color:var(--bull)">✓ 저장됨!</span>';
+  showToast('저장 완료! 데이터 불러오는 중...');
+  setTimeout(()=>{
+    document.getElementById('apiSetup').style.display = 'none';
+    localStorage.removeItem('ndx_cache');
+    loadData();
+  }, 1000);
 }
 
-// 저장된 키 있으면 UI 숨기기
-if (API_KEY) {
-  document.getElementById('apiKeyInput').value = API_KEY;
-  document.getElementById('apiStatus').innerHTML = '<span style="color:var(--bull)">✓ 저장된 키 사용 중</span>';
-}
+// 앱 시작 시 상단 구 API 박스 숨기기 (하단 버튼으로 통일)
+const _oldBox = document.getElementById('apiSetupOld');
+if (_oldBox) _oldBox.style.display = 'none';
 
 // ─────────────────────────────────────────
 // Alpha Vantage 데이터 fetching

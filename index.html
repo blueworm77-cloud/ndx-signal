@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NDX Signal">
+<meta name="theme-color" content="#060810">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>NDX Signal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --card: #0c1220;
+  --bd: #1a2840;
+  --bull: #00ff88;
+  --bear: #ff3355;
+  --hold: #ffcc00;
+  --txt: #e8f0ff;
+  --dim: #4a6080;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; background:var(--bg); }
+body {
+  color:var(--txt);
+  font-family:'Noto Sans KR', sans-serif;
+  min-height:100dvh;
+  padding-top:var(--safe-top);
+  padding-bottom:calc(var(--safe-bot) + 20px);
+  overflow-x:hidden;
+}
+
+/* ── 배경 글로우 ── */
+.glow {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  transition: background 1.5s ease;
+}
+.glow.bull { background: radial-gradient(ellipse 120% 50% at 50% -10%, rgba(0,255,136,.1) 0%, transparent 60%); }
+.glow.bear { background: radial-gradient(ellipse 120% 50% at 50% -10%, rgba(255,51,85,.12) 0%, transparent 60%); }
+.glow.hold { background: radial-gradient(ellipse 120% 50% at 50% -10%, rgba(255,204,0,.08) 0%, transparent 60%); }
+
+.wrap { position:relative; z-index:1; max-width:400px; margin:0 auto; padding:0 16px; }
+
+/* ── 상단 바 ── */
+.topbar {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:20px 0 24px;
+}
+.app-name {
+  font-family:'Bebas Neue', cursive;
+  font-size:18px; letter-spacing:4px; color:var(--dim);
+}
+.app-name b { color:var(--txt); }
+.topdate {
+  font-family:'Share Tech Mono', monospace;
+  font-size:11px; color:var(--dim); text-align:right; line-height:1.6;
+}
+.topdate .t { font-size:13px; color:var(--txt); }
+
+/* ── 메인 신호 ── */
+.main-signal {
+  text-align:center;
+  padding:40px 20px 36px;
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:6px;
+  margin-bottom:10px;
+  position:relative;
+  overflow:hidden;
+  transition: border-color .8s;
+}
+.main-signal.bull { border-color: rgba(0,255,136,.4); }
+.main-signal.bear { border-color: rgba(255,51,85,.4); }
+.main-signal.hold { border-color: rgba(255,204,0,.35); }
+
+.main-signal::before {
+  content:''; position:absolute; inset:0;
+  transition: opacity .8s;
+}
+.main-signal.bull::before { background: radial-gradient(ellipse at 50% 0%, rgba(0,255,136,.07) 0%, transparent 70%); }
+.main-signal.bear::before { background: radial-gradient(ellipse at 50% 0%, rgba(255,51,85,.09) 0%, transparent 70%); }
+.main-signal.hold::before { background: radial-gradient(ellipse at 50% 0%, rgba(255,204,0,.06) 0%, transparent 70%); }
+
+.sig-emoji { font-size:60px; line-height:1; margin-bottom:16px; display:block; }
+
+.sig-word {
+  font-family:'Bebas Neue', cursive;
+  font-size:80px; letter-spacing:10px;
+  line-height:1; margin-bottom:8px;
+  transition: color .5s, text-shadow .5s;
+}
+.bull .sig-word { color:var(--bull); text-shadow: 0 0 40px rgba(0,255,136,.5); }
+.bear .sig-word { color:var(--bear); text-shadow: 0 0 40px rgba(255,51,85,.5); }
+.hold .sig-word { color:var(--hold); text-shadow: 0 0 40px rgba(255,204,0,.4); }
+
+.sig-action {
+  font-size:15px; font-weight:500; letter-spacing:.5px;
+  margin-bottom:24px; transition: color .5s;
+}
+.bull .sig-action { color:rgba(0,255,136,.8); }
+.bear .sig-action { color:rgba(255,51,85,.8); }
+.hold .sig-action { color:rgba(255,204,0,.8); }
+
+.sig-badges { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.badge {
+  font-family:'Share Tech Mono', monospace;
+  font-size:13px; font-weight:700;
+  padding:6px 18px; border-radius:3px; border:1px solid; letter-spacing:.5px;
+}
+.badge.tqqq { color:#00ff88; border-color:rgba(0,255,136,.35); background:rgba(0,255,136,.08); }
+.badge.sqqq { color:#ff3355; border-color:rgba(255,51,85,.35);  background:rgba(255,51,85,.08); }
+.badge.bil  { color:#ffcc00; border-color:rgba(255,204,0,.35);  background:rgba(255,204,0,.08); }
+.badge.pct  { color:#7090b0; border-color:rgba(112,144,176,.25); background:rgba(112,144,176,.05); }
+
+/* ── 비율 게이지 ── */
+.gauge-wrap {
+  background:var(--card); border:1px solid var(--bd);
+  border-radius:6px; padding:20px; margin-bottom:10px;
+}
+.gauge-top {
+  display:flex; justify-content:space-between; align-items:baseline;
+  margin-bottom:14px;
+}
+.gauge-pct {
+  font-family:'Bebas Neue', cursive;
+  font-size:44px; letter-spacing:2px; line-height:1;
+  transition: color .5s;
+}
+.gauge-label { font-family:'Share Tech Mono', monospace; font-size:10px; color:var(--dim); letter-spacing:1.5px; }
+
+.track {
+  height:12px; background:rgba(255,255,255,.06);
+  border-radius:6px; position:relative; overflow:visible; margin-bottom:8px;
+}
+.track-buf {
+  position:absolute; top:-3px; height:18px;
+  background:rgba(255,204,0,.1);
+  border-left:1px solid rgba(255,204,0,.4);
+  border-right:1px solid rgba(255,204,0,.4);
+  left:33.3%; width:33.4%;
+}
+.track-mid {
+  position:absolute; top:-4px; bottom:-4px; width:1px;
+  background:rgba(255,255,255,.15); left:50%; transform:translateX(-50%);
+}
+.track-fill {
+  height:100%; border-radius:6px;
+  transition: width 1.2s cubic-bezier(.25,.46,.45,.94), background .5s;
+  max-width:100%;
+}
+.track-knob {
+  position:absolute; top:50%; transform:translate(-50%,-50%);
+  width:20px; height:20px; border-radius:50%;
+  border:3px solid var(--bg);
+  transition: left 1.2s cubic-bezier(.25,.46,.45,.94), background .5s, box-shadow .5s;
+  pointer-events:none;
+}
+.track-ticks {
+  display:flex; justify-content:space-between;
+  font-family:'Share Tech Mono', monospace; font-size:9px; color:var(--dim);
+}
+
+/* ── 수치 카드 ── */
+.data-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.data-card {
+  background:var(--card); border:1px solid var(--bd);
+  border-radius:6px; padding:16px;
+}
+.data-k {
+  font-family:'Share Tech Mono', monospace;
+  font-size:9px; letter-spacing:2px; color:var(--dim);
+  text-transform:uppercase; margin-bottom:8px;
+}
+.data-v {
+  font-family:'Share Tech Mono', monospace;
+  font-size:26px; font-weight:700; line-height:1; margin-bottom:4px;
+}
+.data-s { font-family:'Share Tech Mono', monospace; font-size:11px; }
+
+/* ── 버튼 ── */
+.btn-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.btn {
+  padding:15px; border-radius:6px;
+  background:var(--card); border:1px solid var(--bd);
+  color:var(--dim); font-family:'Share Tech Mono', monospace;
+  font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+  cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn:active { transform:scale(.97); }
+.btn.primary { border-color:rgba(0,255,136,.3); color:var(--bull); background:rgba(0,255,136,.05); }
+.btn.setting { border-color:rgba(255,204,0,.2); color:rgba(255,204,0,.6); font-size:11px; }
+.btn.setting:active { border-color:rgba(255,204,0,.5); color:var(--hold); }
+
+/* ── API 설정 패널 ── */
+.api-panel {
+  background:var(--card); border:1px solid var(--bd);
+  border-radius:6px; padding:20px; margin-bottom:8px;
+  display:none;
+}
+.api-panel.open { display:block; }
+.api-title {
+  font-family:'Share Tech Mono', monospace; font-size:10px;
+  letter-spacing:2px; color:var(--hold); text-transform:uppercase; margin-bottom:6px;
+}
+.api-desc {
+  font-size:12px; color:var(--dim); line-height:1.7; margin-bottom:14px;
+}
+.api-desc a { color:var(--bull); text-decoration:none; }
+.api-row { display:flex; gap:8px; }
+.api-input {
+  flex:1; background:rgba(255,255,255,.05); border:1px solid var(--bd);
+  border-radius:4px; color:var(--txt);
+  font-family:'Share Tech Mono', monospace; font-size:12px;
+  padding:10px 12px; outline:none; transition:.2s;
+}
+.api-input:focus { border-color:rgba(0,255,136,.4); }
+.api-input::placeholder { color:var(--dim); }
+.api-save {
+  background:rgba(0,255,136,.1); border:1px solid rgba(0,255,136,.3);
+  border-radius:4px; color:var(--bull);
+  font-family:'Share Tech Mono', monospace; font-size:12px;
+  padding:10px 16px; cursor:pointer; letter-spacing:1px; white-space:nowrap;
+}
+.api-save:active { transform:scale(.97); }
+.api-msg { font-family:'Share Tech Mono', monospace; font-size:10px; margin-top:8px; min-height:16px; }
+
+/* ── 마지막 업데이트 ── */
+.last-update {
+  text-align:center; font-family:'Share Tech Mono', monospace;
+  font-size:9px; color:var(--dim); letter-spacing:1px; padding:4px 0 2px;
+}
+
+/* ── 로딩 ── */
+.loader {
+  position:fixed; inset:0; z-index:100; background:var(--bg);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
+  transition:opacity .5s;
+}
+.loader.out { opacity:0; pointer-events:none; }
+.loader-name { font-family:'Bebas Neue', cursive; font-size:48px; letter-spacing:8px; }
+.loader-name span { color:var(--bull); }
+.loader-bar { width:160px; height:2px; background:rgba(255,255,255,.08); border-radius:1px; overflow:hidden; }
+.loader-fill { height:100%; background:var(--bull); animation:ld 2s ease forwards; }
+@keyframes ld { from{width:0} to{width:100%} }
+.loader-txt { font-family:'Share Tech Mono', monospace; font-size:10px; color:var(--dim); letter-spacing:2px; }
+
+/* ── 토스트 ── */
+.toast {
+  position:fixed; bottom:calc(var(--safe-bot) + 24px); left:50%; transform:translateX(-50%);
+  background:#1a2840; border:1px solid rgba(255,255,255,.1);
+  font-family:'Share Tech Mono', monospace; font-size:11px; letter-spacing:.5px;
+  padding:10px 20px; border-radius:20px; color:var(--txt);
+  opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; z-index:200;
+}
+.toast.on { opacity:1; }
+
+/* ── 면책 ── */
+.disc {
+  font-family:'Share Tech Mono', monospace; font-size:9px;
+  color:rgba(74,96,128,.6); text-align:center; line-height:1.7;
+  padding:8px 0 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- 로더 -->
+<div class="loader" id="loader">
+  <div class="loader-name">NDX <span>SIGNAL</span></div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-txt" id="loaderTxt">로딩 중...</div>
+</div>
+
+<div class="glow" id="glow"></div>
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+
+  <!-- 상단 -->
+  <div class="topbar">
+    <div class="app-name"><b>NDX</b> SIGNAL</div>
+    <div class="topdate">
+      <div class="t" id="clock">--:--</div>
+      <div id="dateStr">----.--.--</div>
+    </div>
+  </div>
+
+  <!-- 메인 신호 -->
+  <div class="main-signal" id="sigCard">
+    <span class="sig-emoji" id="sigEmoji">📡</span>
+    <div class="sig-word" id="sigWord">---</div>
+    <div class="sig-action" id="sigAction">데이터 로딩 중</div>
+    <div class="sig-badges" id="sigBadges"></div>
+  </div>
+
+  <!-- 게이지 -->
+  <div class="gauge-wrap">
+    <div class="gauge-top">
+      <div class="gauge-pct" id="gaugePct">-- %</div>
+      <div class="gauge-label">NDX ÷ MA200 &nbsp;|&nbsp; ±5% 버퍼</div>
+    </div>
+    <div class="track">
+      <div class="track-buf"></div>
+      <div class="track-mid"></div>
+      <div class="track-fill" id="trackFill"></div>
+      <div class="track-knob" id="trackKnob"></div>
+    </div>
+    <div class="track-ticks">
+      <span>−15%</span><span>−5%</span><span>MA200</span><span>+5%</span><span>+15%</span>
+    </div>
+  </div>
+
+  <!-- 수치 -->
+  <div class="data-row">
+    <div class="data-card">
+      <div class="data-k">NDX 종가</div>
+      <div class="data-v" id="dNdx">--</div>
+      <div class="data-s" id="dChg" style="color:var(--dim)">--</div>
+    </div>
+    <div class="data-card">
+      <div class="data-k">MA 200</div>
+      <div class="data-v" id="dMa">--</div>
+      <div class="data-s" style="color:var(--dim)">200일 평균</div>
+    </div>
+  </div>
+
+  <!-- 버튼 -->
+  <div class="btn-row">
+    <button class="btn primary" onclick="refresh()">↻ &nbsp;새로고침</button>
+    <button class="btn" onclick="share()">↗ &nbsp;공유</button>
+  </div>
+  <button class="btn setting" style="width:100%;margin-bottom:8px;" onclick="toggleApi()">
+    ⚙ &nbsp;API 키 설정
+  </button>
+
+  <!-- API 패널 -->
+  <div class="api-panel" id="apiPanel">
+    <div class="api-title">Alpha Vantage API 키</div>
+    <div class="api-desc">
+      무료 키 발급 →
+      <a href="https://www.alphavantage.co/support/#api-key" target="_blank">alphavantage.co</a>
+      (이메일만 입력)
+    </div>
+    <div class="api-row">
+      <input class="api-input" id="apiInput" type="text" placeholder="API 키 입력..." autocomplete="off" spellcheck="false">
+      <button class="api-save" onclick="saveKey()">저장</button>
+    </div>
+    <div class="api-msg" id="apiMsg"></div>
+  </div>
+
+  <div class="last-update" id="lastUpdate"></div>
+  <div class="disc">버퍼 ±5% · 종가 기준 · 투자 손실 책임은 본인에게 있습니다</div>
+
+</div>
+
+<script>
+// ── 상수 ──
+const BUF = 0.05;
+
+// ── 시계 ──
+function tick() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    n.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  document.getElementById('dateStr').textContent =
+    n.toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})
+     .replace(/\. /g,'.').replace(/\.$/,'');
+}
+setInterval(tick,1000); tick();
+
+// ── API 키 ──
+let APIKEY = localStorage.getItem('av_key') || '';
+if (APIKEY) document.getElementById('apiInput').value = APIKEY;
+
+function toggleApi() {
+  const p = document.getElementById('apiPanel');
+  p.classList.toggle('open');
+  if (p.classList.contains('open')) {
+    document.getElementById('apiInput').value = APIKEY;
+    setTimeout(()=>p.scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
+  }
+}
+
+function saveKey() {
+  const v = document.getElementById('apiInput').value.trim();
+  if (!v) { toast('API 키를 입력해주세요'); return; }
+  APIKEY = v;
+  localStorage.setItem('av_key', v);
+  document.getElementById('apiMsg').innerHTML = '<span style="color:var(--bull)">✓ 저장됨</span>';
+  toast('저장 완료! 데이터 로딩 중...');
+  setTimeout(()=>{
+    document.getElementById('apiPanel').classList.remove('open');
+    localStorage.removeItem('ndx_cache');
+    loadData();
+  }, 800);
+}
+
+// ── 데이터 ──
+async function fetchData() {
+  if (!APIKEY) throw new Error('NO_KEY');
+  // Alpha Vantage QQQ (NDX 대용, 무료)
+  // 비율/신호는 동일하게 정확, 종가는 QQQ 기준
+  const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=QQQ&outputsize=full&apikey=${APIKEY}`;
+  setLT('실시간 데이터 로딩 중...');
+  const res = await fetch(url, {signal:AbortSignal.timeout(15000)});
+  if (!res.ok) throw new Error('NETWORK');
+  const json = await res.json();
+  if (json['Note']) throw new Error('LIMIT');
+  if (json['Error Message']) throw new Error('BADKEY');
+  const ts = json['Time Series (Daily)'];
+  if (!ts) throw new Error('NODATA');
+  const dates = Object.keys(ts).sort();
+  const prices = dates.map(d=>parseFloat(ts[d]['5. adjusted close']));
+  const times  = dates.map(d=>new Date(d));
+  return {prices, times};
+}
+
+function calcMA(arr, w=200) {
+  return arr.map((_,i)=>{
+    if(i<w-1) return null;
+    return arr.slice(i-w+1,i+1).reduce((a,b)=>a+b,0)/w;
+  });
+}
+
+// 캐시
+function getCache() {
+  try {
+    const r = JSON.parse(localStorage.getItem('ndx_cache')||'null');
+    if (!r) return null;
+    if (Date.now()-r.at > 6*3600000) return null;
+    return {prices:r.prices, times:r.times.map(t=>new Date(t))};
+  } catch(e){return null;}
+}
+function setCache(prices,times) {
+  localStorage.setItem('ndx_cache', JSON.stringify({prices, times:times.map(t=>t.toISOString()), at:Date.now()}));
+}
+
+// 시뮬레이션
+function genSim() {
+  const prices=[], times=[];
+  const now=new Date(); let p=430;
+  for(let i=280;i>=0;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i);
+    if(d.getDay()===0||d.getDay()===6) continue;
+    p*=(1.0003+(Math.random()-.485)*.018);
+    prices.push(p); times.push(new Date(d));
+  }
+  return {prices, times, sim:true};
+}
+
+// ── 렌더 ──
+const CFG = {
+  bull:{emoji:'🚀',word:'BUY',   action:'TQQQ 매수',    badges:'<span class="badge tqqq">TQQQ</span><span class="badge pct">100%</span>'},
+  bear:{emoji:'🛡️',word:'SELL', action:'TQQQ 매도 → 헤지', badges:'<span class="badge bil">BIL</span><span class="badge pct">50%</span><span class="badge sqqq">SQQQ</span><span class="badge pct">50%</span>'},
+  hold:{emoji:'⏸️',word:'HOLD', action:'BIL 현금 보유',  badges:'<span class="badge bil">BIL</span><span class="badge pct">100%</span>'},
+};
+
+function render(prices, times, isSim) {
+  const mas = calcMA(prices);
+  const i   = prices.length-1;
+  const ndx = prices[i];
+  const ma  = mas[i];
+  if (!ma) return;
+
+  const pct = (ndx/ma-1)*100;
+  const type = ndx>ma*(1+BUF)?'bull': ndx<ma*(1-BUF)?'bear':'hold';
+  const c = CFG[type];
+  const col = type==='bull'?'var(--bull)':type==='bear'?'var(--bear)':'var(--hold)';
+
+  // 신호 카드
+  const card = document.getElementById('sigCard');
+  card.className = `main-signal ${type}`;
+  document.getElementById('glow').className = `glow ${type}`;
+  document.getElementById('sigEmoji').textContent = c.emoji;
+  document.getElementById('sigWord').textContent  = c.word;
+  document.getElementById('sigAction').textContent= c.action;
+  document.getElementById('sigBadges').innerHTML  = c.badges;
+
+  // 게이지
+  const sign = pct>=0?'+':'';
+  document.getElementById('gaugePct').textContent = `${sign}${pct.toFixed(2)}%`;
+  document.getElementById('gaugePct').style.color = col;
+  const gv = Math.max(0,Math.min(100,(pct+15)/30*100));
+  const tf = document.getElementById('trackFill');
+  const tk = document.getElementById('trackKnob');
+  tf.style.width=`${gv}%`; tf.style.background=col;
+  tk.style.left=`${gv}%`;  tk.style.background=col;
+  tk.style.boxShadow=`0 0 10px ${col}`;
+
+  // 수치
+  const prev = prices[i-1]||ndx;
+  const chg  = ndx-prev, chgP=(chg/prev*100);
+  const cs   = chg>=0?'+':'';
+  const cc   = chg>=0?'var(--bull)':'var(--bear)';
+  document.getElementById('dNdx').textContent = ndx.toLocaleString('en-US',{maximumFractionDigits:2});
+  document.getElementById('dNdx').style.color = cc;
+  document.getElementById('dChg').textContent = `${cs}${chgP.toFixed(2)}%`;
+  document.getElementById('dChg').style.color = cc;
+  document.getElementById('dMa').textContent  = ma.toLocaleString('en-US',{maximumFractionDigits:2});
+
+  // 마지막 업데이트
+  const lastDate = times[i].toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'});
+  document.getElementById('lastUpdate').textContent =
+    isSim ? '⚠ 시뮬레이션 모드 — API 키를 설정해주세요' : `기준: ${lastDate} 종가`;
+}
+
+// ── 메인 로드 ──
+async function loadData() {
+  showLoader();
+  let data, isSim=false;
+  try {
+    const cached = getCache();
+    if (cached) {
+      data = cached; setLT('캐시 데이터 사용 중...');
+      toast('캐시 데이터 (6시간 유지)');
+    } else {
+      data = await fetchData();
+      setCache(data.prices, data.times);
+      toast('✓ 실시간 데이터 업데이트');
+    }
+  } catch(e) {
+    isSim=true;
+    if (e.message==='NO_KEY')   toast('API 키를 설정해주세요');
+    else if(e.message==='LIMIT') toast('⚠ API 한도 초과, 잠시 후 다시');
+    else if(e.message==='BADKEY') toast('❌ 잘못된 API 키');
+    else toast('네트워크 오류 → 시뮬레이션');
+    data = genSim();
+  }
+  render(data.prices, data.times, isSim);
+  hideLoader();
+}
+
+function refresh() {
+  localStorage.removeItem('ndx_cache');
+  loadData();
+}
+
+function share() {
+  const word = document.getElementById('sigWord').textContent;
+  const pct  = document.getElementById('gaugePct').textContent;
+  const ndx  = document.getElementById('dNdx').textContent;
+  const ma   = document.getElementById('dMa').textContent;
+  const txt  = `📊 NDX 매매 신호\n신호: ${word}\nNDX: ${ndx} (MA200: ${ma})\n비율: ${pct}\n#TQQQ #NDX #MA200`;
+  if(navigator.share) navigator.share({title:'NDX Signal',text:txt});
+  else navigator.clipboard.writeText(txt).then(()=>toast('클립보드에 복사됨'));
+}
+
+function showLoader(){document.getElementById('loader').classList.remove('out');}
+function hideLoader(){
+  setTimeout(()=>{ document.getElementById('loader').classList.add('out'); },1400);
+}
+function setLT(t){document.getElementById('loaderTxt').textContent=t;}
+
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'),2500);
+}
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+loadData();
+</script>
+</body>
+</html>

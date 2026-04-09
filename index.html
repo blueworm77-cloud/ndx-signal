@@ -270,7 +270,7 @@ body{
   <!-- 수치 -->
   <div class="data-row">
     <div class="data-card">
-      <div class="data-k">NDX 종가</div>
+      <div class="data-k">QQQ 종가</div>
       <div class="data-v" id="dNdx">--</div>
       <div class="data-s" id="dChg" style="color:var(--dim)">--</div>
     </div>
@@ -303,7 +303,7 @@ body{
   </div>
 
   <div class="last-update" id="lastUpdate"></div>
-  <div class="disc">버퍼 ±5% · MA60 청산 · NDX 종가 기준 · 투자 손실 책임은 본인에게 있습니다</div>
+  <div class="disc">버퍼 ±5% · MA60 청산 · QQQ 종가 기준 · 투자 손실 책임은 본인에게 있습니다</div>
 </div>
 
 <script>
@@ -349,8 +349,8 @@ function saveKey() {
 // Twelve Data API
 async function fetchData() {
   if (!APIKEY) throw new Error('NO_KEY');
-  const url = `https://api.twelvedata.com/time_series?symbol=NDX&interval=1day&outputsize=250&apikey=${APIKEY}`;
-  setLT('NDX 실시간 데이터 로딩 중...');
+  const url = `https://api.twelvedata.com/time_series?symbol=QQQ&interval=1day&outputsize=250&apikey=${APIKEY}`;
+  setLT('QQQ 실시간 데이터 로딩 중...');
   const res = await fetch(url, {signal:AbortSignal.timeout(15000)});
   if (!res.ok) throw new Error('NETWORK');
   const json = await res.json();

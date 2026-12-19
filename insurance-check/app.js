@@ -278,6 +278,57 @@ function toggleMulti(id, value) {
   $('nextBtn').disabled = arr.length === 0;
 }
 
+/* 진단 답변을 구글 폼에 그대로 채워 넣는다 */
+const FORM_BASE =
+  'https://docs.google.com/forms/d/e/1FAIpQLSfAjfMTErIquXiqqLrywkyl0-RDKAiA8JN_c5ry642TPiOV1Q/viewform';
+const FORM_ENTRY = {
+  age: '921197647',
+  family: '867194125',
+  salary: '1184548433',
+  budget: '1726380214',
+  worry: '932050945',
+};
+const FORM_FAMILY = { none: '혼자', spouse: '배우자', child: '자녀', parent: '부모' };
+const FORM_SALARY = {
+  none: '소득 없음',
+  '2000': '2천만 원 이상',
+  '5000': '5천만 원 이상',
+  '7000': '7천만 원 이상',
+  over: '1억 원 이상',
+};
+const FORM_BUDGET = {
+  '5': '10만 원 이하',
+  '10': '10만 원 이하',
+  '15': '20만 원',
+  '20': '20만 원',
+  '30': '30만 원',
+  '40': '40만 원',
+  '50': '50만 원 이상',
+};
+const FORM_WORRY = { medical: '병원비', income: '소득 단절', family: '가족 생계', care: '노후 간병' };
+
+function applyUrl() {
+  const a = state.answers || {};
+  const params = [];
+  const add = (entry, value) => {
+    if (value) params.push(`entry.${entry}=${encodeURIComponent(value)}`);
+  };
+  add(FORM_ENTRY.age, AGE_LABEL[a.age]);
+  add(FORM_ENTRY.family, FORM_FAMILY[Array.isArray(a.family) ? a.family[0] : a.family]);
+  add(FORM_ENTRY.salary, FORM_SALARY[a.salary]);
+  add(FORM_ENTRY.budget, FORM_BUDGET[String(state.budget)]);
+  const worry = Array.isArray(a.worry) ? a.worry : [];
+  worry.forEach((k) => add(FORM_ENTRY.worry, FORM_WORRY[k]));
+  return params.length ? `${FORM_BASE}?usp=pp_url&${params.join('&')}` : FORM_BASE;
+}
+
+function syncApplyLinks() {
+  const url = applyUrl();
+  document.querySelectorAll('.apply-btn, .apply-bottom-btn').forEach((el) => {
+    el.href = url;
+  });
+}
+
 function finishDiagnosis(fromHash = false) {
   state.done = true;
   state.budget = Number(state.answers.budget) || state.budget || 30;
@@ -315,6 +366,7 @@ function finishDiagnosis(fromHash = false) {
   highlightPremium();
   renderPriority(result.plan);
   renderPeer(state.answers);
+  syncApplyLinks();
 
   if (!fromHash) {
     $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -390,6 +442,7 @@ function renderTags() {
 function restart() {
   state.step = 0;
   state.answers = {};
+  syncApplyLinks();
   state.done = false;
   lastResult = null;
   $('resultCard').hidden = true;
@@ -950,6 +1003,7 @@ function buildBudgetChips() {
       state.budget = b;
       state.answers.budget = b;
       syncBudgetChips();
+      syncApplyLinks();
       if (state.done) {
         const fresh = compute(state.answers);
         lastResult = fresh;
@@ -1077,3 +1131,7 @@ function ensureAmtHeader() {
   th.textContent = '월 배분';
   head.appendChild(th);
 }
+
+/* 하단 신청 버튼도 진단 답변을 채운 링크로 */
+if (document.readyState !== "loading") syncApplyLinks();
+else document.addEventListener("DOMContentLoaded", syncApplyLinks);

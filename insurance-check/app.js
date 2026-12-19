@@ -283,12 +283,32 @@ const FORM_BASE =
   'https://docs.google.com/forms/d/e/1FAIpQLSfAjfMTErIquXiqqLrywkyl0-RDKAiA8JN_c5ry642TPiOV1Q/viewform';
 const FORM_ENTRY = {
   kind: '14ea639b',
+  summary: '1091caa7',
 };
 const FORM_KIND = '내 보험 점검';
+const FORM_SILSON = { '1': '실손 1세대', '2': '실손 2세대', '3': '실손 3세대', '4': '실손 4세대', '5': '실손 5세대' };
+const FORM_WORRY_WORD = { medical: '병원비', income: '소득 단절', family: '가족 생계', care: '노후 간병' };
+
+/* 앱에서 고른 답을 한 줄로 묶는다 */
+function summaryText() {
+  const a = state.answers || {};
+  if (!a.age) return '';
+  const parts = [AGE_LABEL[a.age]];
+  if (a.family) parts.push(familyLabel(a.family));
+  if (FORM_SALARY[a.salary]) parts.push('연소득 ' + FORM_SALARY[a.salary]);
+  parts.push('월 ' + state.budget + '만 원');
+  if (FORM_SILSON[a.gen]) parts.push(FORM_SILSON[a.gen]);
+  const w = (Array.isArray(a.worry) ? a.worry : []).map((k) => FORM_WORRY_WORD[k]).filter(Boolean);
+  if (w.length) parts.push('걱정 ' + w.join('·'));
+  return parts.join(' · ');
+}
 
 function applyUrl() {
-  const params = [`entry.${FORM_ENTRY.kind}=${encodeURIComponent(FORM_KIND)}`];
-  return `${FORM_BASE}?usp=pp_url&${params.join('&')}`;
+  const params = [
+    `entry.${FORM_ENTRY.kind}=${encodeURIComponent(FORM_KIND)}`,
+    summaryText() && `entry.${FORM_ENTRY.summary}=${encodeURIComponent(summaryText())}`,
+  ];
+  return `${FORM_BASE}?usp=pp_url&${params.filter(Boolean).join('&')}`;
 }
 
 function syncApplyLinks() {

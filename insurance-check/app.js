@@ -293,6 +293,13 @@ const FORM_ENTRY = {
   summary: '1091caa7',
 };
 const FORM_KIND = '내 보험 점검';
+const FORM_SALARY = {
+  none: '소득 없음',
+  '2000': '2천만 원 이상',
+  '5000': '5천만 원 이상',
+  '7000': '7천만 원 이상',
+  over: '1억 원 이상',
+};
 const FORM_SILSON = { '1': '실손 1세대', '2': '실손 2세대', '3': '실손 3세대', '4': '실손 4세대', '5': '실손 5세대' };
 const FORM_WORRY_WORD = { medical: '병원비', income: '소득 단절', family: '가족 생계', care: '노후 간병' };
 

@@ -238,6 +238,13 @@ function selectAge(age) {
     finishDiagnosis(true);
     return;
   }
+  /* 진단 중 연령 질문에 머물러 있으면 선택된 보기도 맞춰 둔다 */
+  const q = QUESTIONS[state.step];
+  if (q && q.id === 'age') {
+    [...$('options').children].forEach((btn, i) => {
+      btn.setAttribute('aria-pressed', q.options[i] && q.options[i].v === age ? 'true' : 'false');
+    });
+  }
   refreshChart();
 }
 
@@ -1000,20 +1007,16 @@ function buildBudgetChips() {
     btn.setAttribute('aria-pressed', state.budget === b ? 'true' : 'false');
     btn.setAttribute('aria-label', `월 보험료 ${b}만 원`);
     btn.addEventListener('click', () => {
+      if (state.done) {
+        /* 진단 후에는 그래프·우선순위 표·또래 비교·진단 요약·신청 링크를 한 번에 다시 그린다 */
+        setBudgetTo(b);
+        return;
+      }
       state.budget = b;
       state.answers.budget = b;
       syncBudgetChips();
       syncApplyLinks();
-      if (state.done) {
-        const fresh = compute(state.answers);
-        lastResult = fresh;
-        $('resultSummary').textContent = fresh.summary;
-        renderTags();
-        renderChart(fresh.rows);
-        syncHash();
-      } else {
-        refreshChart();
-      }
+      refreshChart();
     });
     box.appendChild(btn);
   });
@@ -1078,6 +1081,34 @@ renderQuestion();
 if (!restored) {
   renderChart(defaultRows());
 }
+
+/* 세대별 기준 표(row)와 나이대 가이드에서 연령·실손 세대 바로 선택 */
+document.querySelectorAll('.premium-table tbody tr[data-band]').forEach((tr) => {
+  tr.tabIndex = 0;
+  tr.addEventListener('click', (ev) => {
+    const td = ev.target.closest('td');
+    if (td) {
+      const idx = [...tr.querySelectorAll('td')].indexOf(td);
+      if (idx >= 0 && idx < 5) state.answers.gen = String(idx + 1);
+    }
+    selectAge(tr.dataset.band);
+  });
+  tr.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    selectAge(tr.dataset.band);
+  });
+});
+
+document.querySelectorAll('.age-item[data-age]').forEach((item) => {
+  item.tabIndex = 0;
+  item.addEventListener('click', () => selectAge(item.dataset.age));
+  item.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    selectAge(item.dataset.age);
+  });
+});
 
 document.querySelectorAll('.row-toggle').forEach((btn) => {
   btn.addEventListener('click', () => {

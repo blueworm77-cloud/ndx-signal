@@ -1997,3 +1997,22 @@ body:not(.is-diagnosed) .section--apply{display:none}
 
 /* 결과 카드 끝 안내 문구 */
 .result-guide{margin:18px 0 4px;font-size:.9rem;line-height:1.6;color:#4a5551}
+
+/* 선택 가능한 연령 표·나이대 가이드 */
+.premium-table tbody tr[data-band],
+.age-item[data-age] {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.premium-table tbody tr[data-band]:hover {
+  background: rgba(23, 86, 74, 0.05);
+}
+.age-item[data-age]:hover {
+  background: var(--pine-tint);
+  border-radius: var(--radius-md);
+}
+.premium-table tbody tr[data-band]:focus-visible,
+.age-item[data-age]:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: -2px;
+}

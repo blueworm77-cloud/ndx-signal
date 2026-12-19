@@ -446,7 +446,7 @@ function restart() {
   document.body.classList.remove('is-diagnosed');
   highlightPremium();
   renderPriority(null);
-  $('shareFallback').hidden = true;
+  if ($('shareFallback')) $('shareFallback').hidden = true;
   $('silsonNote').hidden = true;
   try {
     history.replaceState(null, '', location.pathname + location.search);

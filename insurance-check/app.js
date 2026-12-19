@@ -282,44 +282,13 @@ function toggleMulti(id, value) {
 const FORM_BASE =
   'https://docs.google.com/forms/d/e/1FAIpQLSfAjfMTErIquXiqqLrywkyl0-RDKAiA8JN_c5ry642TPiOV1Q/viewform';
 const FORM_ENTRY = {
-  age: '921197647',
-  family: '867194125',
-  salary: '1184548433',
-  budget: '1726380214',
-  worry: '932050945',
+  kind: '14ea639b',
 };
-const FORM_FAMILY = { none: '혼자', spouse: '배우자', child: '자녀', parent: '부모' };
-const FORM_SALARY = {
-  none: '소득 없음',
-  '2000': '2천만 원 이상',
-  '5000': '5천만 원 이상',
-  '7000': '7천만 원 이상',
-  over: '1억 원 이상',
-};
-const FORM_BUDGET = {
-  '5': '10만 원 이하',
-  '10': '10만 원 이하',
-  '15': '20만 원',
-  '20': '20만 원',
-  '30': '30만 원',
-  '40': '40만 원',
-  '50': '50만 원 이상',
-};
-const FORM_WORRY = { medical: '병원비', income: '소득 단절', family: '가족 생계', care: '노후 간병' };
+const FORM_KIND = '내 보험 점검';
 
 function applyUrl() {
-  const a = state.answers || {};
-  const params = [];
-  const add = (entry, value) => {
-    if (value) params.push(`entry.${entry}=${encodeURIComponent(value)}`);
-  };
-  add(FORM_ENTRY.age, AGE_LABEL[a.age]);
-  add(FORM_ENTRY.family, FORM_FAMILY[Array.isArray(a.family) ? a.family[0] : a.family]);
-  add(FORM_ENTRY.salary, FORM_SALARY[a.salary]);
-  add(FORM_ENTRY.budget, FORM_BUDGET[String(state.budget)]);
-  const worry = Array.isArray(a.worry) ? a.worry : [];
-  worry.forEach((k) => add(FORM_ENTRY.worry, FORM_WORRY[k]));
-  return params.length ? `${FORM_BASE}?usp=pp_url&${params.join('&')}` : FORM_BASE;
+  const params = [`entry.${FORM_ENTRY.kind}=${encodeURIComponent(FORM_KIND)}`];
+  return `${FORM_BASE}?usp=pp_url&${params.join('&')}`;
 }
 
 function syncApplyLinks() {

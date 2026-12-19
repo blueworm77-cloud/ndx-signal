@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보험 점검</title>
+<meta name="description" content="고객과 함께 7문항으로 보험 적성을 진단하고, 월 보험료 배분 비중과 가입 우선순위를 표로 확인하는 상담용 도구입니다.">
+<meta property="og:title" content="보험 상담 워크시트 · 무엇부터 들어야 할까">
+<meta property="og:description" content="7문항 적성 진단, 보험료 비중 차트, 가입 우선순위 표로 구성한 고객 상담용 한 페이지.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로가기</a>
+
+<header class="site-head">
+  <div class="wrap hero">
+    <div class="hero-main">
+      <p class="eyebrow">보험 상담 워크시트</p>
+      <h1>무엇부터<br>들어야 할까</h1>
+      <p class="lede">고객과 함께 3분 진단을 하고, 보험료 배분과 가입 순서를 표로 확인합니다. 어려운 설명 대신 숫자와 순서로 정리했습니다.</p>
+    </div>
+    <nav class="toc" aria-label="상담 순서">
+      <a href="#diagnosis">
+        <span class="toc-num">01</span>
+        <span class="toc-body"><strong>적성 진단</strong><em>7문항 · 3분</em></span>
+        <span class="toc-arrow" aria-hidden="true">→</span>
+      </a>
+      <a href="#weight">
+        <span class="toc-num">02</span>
+        <span class="toc-body"><strong>보험료 비중</strong><em>예산 배분 차트</em></span>
+        <span class="toc-arrow" aria-hidden="true">→</span>
+      </a>
+      <a href="#priority">
+        <span class="toc-num">03</span>
+        <span class="toc-body"><strong>가입 우선순위</strong><em>순위 표</em></span>
+        <span class="toc-arrow" aria-hidden="true">→</span>
+      </a>
+      <a href="#swap">
+        <span class="toc-num">04</span>
+        <span class="toc-body"><strong>교체 검토</strong><em>갱신형 건강 · 종신형 사망 · 간편</em></span>
+        <span class="toc-arrow" aria-hidden="true">→</span>
+      </a>
+      <p class="toc-note">2026년 제도 기준</p>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="section" id="diagnosis">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <h2>적성 진단</h2>
+        <p class="sec-desc">나이, 부양가족, 연소득, 예산, 가족력, 실손 세대, 가장 큰 걱정. 이 일곱 가지가 보장의 우선순위를 결정합니다. 기존 가입 보험은 묻지 않고, 아예 아무것도 없는 제로베이스에서 설계합니다.</p>
+      </div>
+
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-top">
+          <span class="step-label" id="stepLabel">1 / 7</span>
+          <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" aria-label="진단 진행률">
+            <span id="progressBar"></span>
+          </div>
+        </div>
+        <h3 class="q-title" id="qTitle">연령대가 어떻게 되나요?</h3>
+        <p class="q-hint" id="qHint">보장 필요도는 나이에 따라 크게 달라집니다.</p>
+        <div class="options" id="options" role="group" aria-labelledby="qTitle"></div>
+        <div class="quiz-foot">
+          <button type="button" class="btn-ghost" id="backBtn" disabled>← 이전</button>
+          <div class="quiz-foot-right">
+            <span class="step-label" id="stepTotal">7문항</span>
+            <button type="button" class="btn-solid quiz-next" id="nextBtn" hidden>다음</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" id="resultCard" hidden>
+        <div class="result-top">
+          <div>
+            <p class="result-label">진단 결과</p>
+            <h3 class="result-type"><span id="resultTitle">균형 설계형</span><small id="resultSub">기본 보장을 고르게 채우는 유형입니다.</small></h3>
+          </div>
+          <div class="result-tags" id="resultTags"></div>
+        </div>
+        <div class="result-body">
+          <p class="result-summary" id="resultSummary"></p>
+          <ul class="result-list" id="resultList"></ul>
+        </div>
+        <div class="peer-card" id="peerCard" hidden>
+          <p class="peer-title">또래 평균과 비교</p>
+          <div class="peer-rows" id="peerRows"></div>
+          <p class="peer-verdict" id="peerVerdict"></p>
+          <div class="peer-actions">
+            <button type="button" class="btn-line btn-line--sm" id="peerAvgBtn">또래 평균에 맞추기</button>
+            <button type="button" class="btn-line btn-line--sm" id="peerRecBtn">소득 권장에 맞추기</button>
+          </div>
+          <p class="peer-src">또래 평균은 해빗팩토리 2025년 8월 무작위 추출(개인 1인당 월 납입 보험료, 남아 기준)이고, 권장액은 소득 구간 중간값의 5~10% 기준입니다.</p>
+        </div>
+        <div class="insight" id="silsonNote" hidden>
+          <p class="insight-label">실손 점검</p>
+          <p class="insight-text" id="silsonText"></p>
+        </div>
+        <div class="apply-card" id="applyCard">
+          <p class="apply-title">이 결과로 보장 점검을 받아 보세요</p>
+          <p class="apply-sub">진단 결과를 놓고 20분 무료 점검을 해 드립니다. 남기신 번호로 안내드려요.</p>
+          <a class="btn-solid apply-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfAjfMTErIquXiqqLrywkyl0-RDKAiA8JN_c5ry642TPiOV1Q/viewform" target="_blank" rel="noopener">무료 보험 점검 신청하기</a>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn-line" id="restartBtn">다시 진단</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="weight">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <h2>보험료 비중</h2>
+        <p class="sec-desc">같은 예산이라도 어디에 먼저 쓸지가 결과를 바꿉니다. 진단 결과에 따라 권장 배분이 자동으로 바뀝니다.</p>
+      </div>
+
+      <div class="chart-layout">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <p class="mini-label">월 보험료 예산</p>
+              <p class="budget-value num" id="budgetValue">30만 원</p>
+            </div>
+            <div class="chips" id="budgetChips" role="group" aria-label="월 보험료 예산 선택"></div>
+          </div>
+
+          <div class="donut-row">
+            <div class="donut-wrap">
+              <svg class="donut" viewBox="0 0 200 200" role="img" aria-labelledby="donutTitle">
+                <title id="donutTitle">보험료 권장 배분 도넛 차트</title>
+                <circle cx="100" cy="100" r="78" stroke="rgba(27,42,36,0.08)" stroke-width="22" fill="none"></circle>
+                <g id="donutSegments"></g>
+              </svg>
+              <div class="donut-center">
+                <span class="donut-pct num" id="donutPct">—</span>
+                <span class="donut-cap" id="donutCap">진단 전</span>
+              </div>
+            </div>
+            <div class="chart-side">
+              <p class="total">가장 큰 비중</p>
+              <p class="top-name" id="topName">실손의료비</p>
+              <p class="top-amt num" id="topAmt">9만 원 / 월</p>
+            </div>
+          </div>
+
+          <p class="chart-note" id="chartNote">진단 전에는 30~40대 직장인, 월 30만 원 기준 예시를 보여줍니다. 위에서 진단을 마치면 고객 조건에 맞게 다시 계산됩니다.</p>
+        </div>
+
+        <div class="legend-card">
+          <ul class="legend" id="legend"></ul>
+        </div>
+      </div>
+
+      <aside class="premium-card" aria-labelledby="premiumTitle">
+        <div class="premium-head">
+          <div>
+            <p class="mini-label">세대별 기준</p>
+            <h3 id="premiumTitle">실손 보험료는 세대마다 다릅니다</h3>
+          </div>
+          <p class="premium-desc">같은 나이라도 가입 세대에 따라 월 보험료가 크게 벌어집니다. 상담 전에 고객의 세대와 지금 내는 보험료를 함께 확인하세요.</p>
+        </div>
+
+        <p class="premium-pick" id="premiumPick" hidden></p>
+        <div class="premium-table-wrap">
+          <table class="premium-table">
+            <caption>2026년 공시 기준 연령대별 평균 월 보험료 (단위: 만 원)</caption>
+            <thead>
+              <tr>
+                <th scope="col">연령</th>
+                <th scope="col">1세대</th>
+                <th scope="col">2세대</th>
+                <th scope="col">3세대</th>
+                <th scope="col">4세대</th>
+                <th scope="col" class="is-base">5세대 <span>현행</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-band="20"><th scope="row">20대</th><td>2.9</td><td>1.9</td><td>0.9</td><td>1.5</td><td class="is-base">0.9</td></tr>
+              <tr data-band="30"><th scope="row">30대</th><td>4.4</td><td>2.9</td><td>1.3</td><td>2.2</td><td class="is-base">1.4</td></tr>
+              <tr data-band="40"><th scope="row">40대</th><td>7.1</td><td>4.3</td><td>1.9</td><td>3.4</td><td class="is-base">2.4</td></tr>
+              <tr data-band="50"><th scope="row">50대</th><td>11.6</td><td>6.7</td><td>2.9</td><td>4.3</td><td class="is-base">3.2</td></tr>
+              <tr data-band="60"><th scope="row">60대</th><td>16.0</td><td>9.3</td><td>4.1</td><td>6.0</td><td class="is-base">4.6</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="premium-foot">
+          <p class="premium-note"><strong>5세대</strong>는 4세대보다 약 30~40%, 1·2세대보다 50% 이상 낮습니다. 실제 견적은 보험사와 가입 범위로 확인하세요.</p>
+          <p class="premium-src">1~3세대는 손해보험협회 보험다모아 연령대별 평균 보험료, 4~5세대는 금융위원회 실손보험정보 공시(2026년 7월 1일 기준)의 보험사별 월 보험료 범위 중간값을 남녀 평균해 만 원 단위로 반올림한 근사값입니다. 실제 보험료는 보험사·성별·가입 조건에 따라 달라집니다(<a href="https://medcost.knia.or.kr/mins/minsInsCal.knia" target="_blank" rel="noopener noreferrer">보험다모아 간편계산기</a>, <a href="https://www.fsc.go.kr/comm/getFile?srvcId=BBSTY1&amp;upperNo=86831&amp;fileTy=ATTACH&amp;fileNo=12" target="_blank" rel="noopener noreferrer">금융위원회</a>).</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="priority">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <h2>가입 우선순위</h2>
+        <p class="sec-desc">위에서부터 채우고, 아래로 갈수록 서두르지 않아도 됩니다. 진단 결과의 상위 3개는 표에서 표시됩니다.</p>
+      </div>
+
+      <div class="table-shell">
+        <table class="pri-table">
+          <thead>
+            <tr>
+              <th scope="col">순위</th>
+              <th scope="col">보험</th>
+              <th scope="col">맡는 역할</th>
+              <th scope="col">권장 시점</th>
+              <th scope="col">확인할 점</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="silson">
+              <td class="cell-rank"><span class="rank">1</span></td>
+              <td class="cell-name"><span class="pri-name">실손의료보험 <span class="pick">추천</span></span><span class="pri-sub">실비보험</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="d1" aria-label="실손의료보험 상세 설명">자세히</button></td>
+              <td data-label="역할">병원비 실손 보상</td>
+              <td data-label="시점" class="when">전 연령 · 1개만</td>
+              <td data-label="확인" class="check">중복 가입은 비례보상. 5세대 전환 손익 비교</td>
+            </tr>
+            <tr class="detail-row" id="d1" hidden>
+              <td colspan="5">
+                <ul class="detail-list">
+                  <li>병원비는 빈도가 높아 가장 먼저 막아야 할 위험입니다. 여러 개 들어도 실제 보상은 나눠서 받습니다.</li>
+                  <li>2026년 5세대는 비중증 비급여 자기부담률이 50%이고 도수치료는 빠집니다. 전환 전 보장 축소를 확인하세요.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-cat="cancer">
+              <td class="cell-rank"><span class="rank">2</span></td>
+              <td class="cell-name"><span class="pri-name">암 진단·치료비 <span class="pick">추천</span></span><span class="pri-sub">진단비 + 치료비</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="d2" aria-label="암 진단·치료비 상세 설명">자세히</button></td>
+              <td data-label="역할">소득 단절·치료 기간</td>
+              <td data-label="시점" class="when">30대 후반부터</td>
+              <td data-label="확인" class="check">진단비 3,000~5,000만 원 + 수술·항암·방사선·표적치료비</td>
+            </tr>
+            <tr class="detail-row" id="d2" hidden>
+              <td colspan="5">
+                <ul class="detail-list">
+                  <li>진단비는 치료비가 아니라 치료 기간의 생활비를 메우는 돈입니다. 3,000~5,000만 원을 비갱신형으로 확보하세요.</li>
+                  <li>암 보장은 진단비에서 끝나지 않습니다. 수술비 → 항암·방사선·약물치료비 → 표적·면역항암 치료비로 넓혀 왔고, 지금은 비급여 통합치료비(하이클래스)가 중심입니다.</li>
+                  <li>진단비만 가입하면 실제 치료비는 거의 못 받습니다. 진단비와 치료비 특약을 같이 설계하는 것이 원칙입니다.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-cat="vascular">
+              <td class="cell-rank"><span class="rank">3</span></td>
+              <td class="cell-name"><span class="pri-name">뇌·심장 진단·치료비 <span class="pick">추천</span></span><span class="pri-sub">진단비 + 순환계 치료비</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="d3" aria-label="뇌·심장 진단·치료비 상세 설명">자세히</button></td>
+              <td data-label="역할">재활·치료 공백</td>
+              <td data-label="시점" class="when">40대부터</td>
+              <td data-label="확인" class="check">진단비 + 순환계 통합치료비(스텐트·중재시술·재활)</td>
+            </tr>
+            <tr class="detail-row" id="d3" hidden>
+              <td colspan="5">
+                <ul class="detail-list">
+                  <li>뇌졸중·심근경색은 후유장해뿐 아니라 재활과 비급여 치료비가 오래 듭니다. 진단비와 순환계 통합치료비를 함께 봅니다.</li>
+                  <li>스텐트·중재시술·재활치료처럼 진단비로는 못 메우는 치료비가 큽니다. 진단과 치료를 한 번에 설계하세요.</li>
+                  <li>가족력이 있으면 30대 후반부터 준비하는 편이 보험료와 인수 조건 모두 유리합니다.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-cat="life">
+              <td class="cell-rank"><span class="rank">4</span></td>
+              <td class="cell-name"><span class="pri-name">정기보험 <span class="pick">추천</span></span><span class="pri-sub">사망보장</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="d4" aria-label="정기보험 상세 설명">자세히</button></td>
+              <td data-label="역할">부양가족 생활비</td>
+              <td data-label="시점" class="when">자녀·대출 있을 때</td>
+              <td data-label="확인" class="check">연소득 3~5배, 순수보장형이 원칙</td>
+            </tr>
+            <tr class="detail-row" id="d4" hidden>
+              <td colspan="5">
+                <ul class="detail-list">
+                  <li>부양가족이 없거나 자녀가 독립했다면 우선순위가 크게 낮아집니다. 종신보다 순수보장형 정기보험이 저렴합니다.</li>
+                  <li>연소득 3~5배를 은퇴 시점까지로 설계하고, 남는 예산은 보장 강화에 쓰세요.</li>
+                </ul>
+                <div class="term-inline">
+                  <p class="term-inline-cap">1억 원 · 20년 만기 · 20년납 · 순수보장형 · 표준체 · 월납</p>
+                  <table class="term-table">
+                    <thead>
+                      <tr><th scope="col">나이</th><th scope="col">남자</th><th scope="col">여자</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr data-band="30"><th scope="row">30세</th><td>6,400~9,000원</td><td>3,900~6,000원</td></tr>
+                      <tr data-band="40"><th scope="row">40세</th><td>13,200~18,000원</td><td>6,900~9,000원</td></tr>
+                      <tr data-band="50"><th scope="row">50세</th><td>32,800~43,000원</td><td>13,600~19,000원</td></tr>
+                    </tbody>
+                  </table>
+                  <p class="term-note">자녀가 5살이면 20년 만기로 25살까지 맞습니다. 같은 1억을 종신으로 들면 40세 남자 기준 월 23만 원대라, 정기보험은 그 10분의 1 수준입니다.</p>
+                </div>
+              </td>
+            </tr>
+            <tr data-cat="accident">
+              <td class="cell-rank"><span class="rank">5</span></td>
+              <td class="cell-name"><span class="pri-name">운전자·상해 <span class="pick">추천</span></span><span class="pri-sub">배상 책임</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="d5" aria-label="운전자·상해 상세 설명">자세히</button></td>
+              <td data-label="역할">형사·행정 리스크</td>
+              <td data-label="시점" class="when">운전·현장직</td>
+              <td data-label="확인" class="check">자동차보험과 역할이 다름. 중복 담보 정리</td>
+            </tr>
+            <tr class="detail-row" id="d5" hidden>
+              <td colspan="5">
+                <ul class="detail-list">
+                  <li>자동차보험은 대인·대물 배상을, 운전자보험은 형사·행정 비용을 담당합니다. 역할이 다릅니다.</li>
+                  <li>후유장해 특약은 발생 빈도가 낮아지는 추세라 비중을 낮추고, 배상 책임과 치료비 보장을 먼저 봅니다. 운전하지 않으면 상해 보장으로 대체할 수 있습니다.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr data-cat="care">
+              <td class="cell-rank"><span class="rank">6</span></td>
+              <td class="cell-name"><span class="pri-name">간병·치매 <span class="pick">추천</span></span><span class="pri-sub">장기 돌봄</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="d6" aria-label="간병·치매 상세 설명">자세히</button></td>
+              <td data-label="역할">요양·간병 비용</td>
+              <td data-label="시점" class="when">50대 이후</td>
+              <td data-label="확인" class="check">작은 보장부터 단계적으로. 가입 연령 확인</td>
+            </tr>
+            <tr class="detail-row" id="d6" hidden>
+              <td colspan="5">
+                <ul class="detail-list">
+                  <li>간병은 짧게 끝나지 않아 현금 흐름을 오래 압박합니다. 50대 이후에는 가입 가능 연령과 보장 개시 조건을 먼저 확인하세요.</li>
+                  <li>큰 보장 한 번보다 오래 유지할 수 있는 규모가 중요합니다.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-grid">
+        <section class="age-card" aria-labelledby="ageGuideTitle">
+          <div class="guide-head">
+            <p class="mini-label">나이대 가이드</p>
+            <h3 class="guide-title" id="ageGuideTitle">나이대별로 먼저 볼 보장</h3>
+            <p class="guide-desc">진단을 마치면 고객 나이대에 해당하는 줄이 표시됩니다.</p>
+          </div>
+          <ul class="age-list">
+            <li class="age-item" data-age="20">
+              <span class="age-band">20대</span>
+              <div class="age-body">
+                <strong>실손 · 운전자·상해</strong>
+                <p>소득이 적고 부양가족이 없으면 사망보장은 뒤로. 가족력이 있으면 암 진단·치료비부터.</p>
+              </div>
+            </li>
+            <li class="age-item" data-age="30">
+              <span class="age-band">30대</span>
+              <div class="age-body">
+                <strong>실손 · 암 진단·치료비 · 뇌심장</strong>
+                <p>소득이 늘고 자녀·대출로 부양 책임이 시작됩니다. 부양가족이 있으면 정기보험은 필요한 기간만.</p>
+              </div>
+            </li>
+            <li class="age-item" data-age="40">
+              <span class="age-band">40대</span>
+              <div class="age-body">
+                <strong>실손 · 암·뇌심장 진단·치료비 · (부양가족 있으면) 정기보험</strong>
+                <p>중대질병 위험이 올라갑니다. 진단비와 치료비를 함께. 1인 가구면 정기보험은 설계에서 아예 뺍니다.</p>
+              </div>
+            </li>
+            <li class="age-item" data-age="50">
+              <span class="age-band">50대</span>
+              <div class="age-body">
+                <strong>실손 · 뇌심장·암 진단·치료비 · 간병</strong>
+                <p>치료와 소득 단절이 겹치고 간병 기간이 길어집니다. 유지 가능한 규모가 우선.</p>
+              </div>
+            </li>
+            <li class="age-item" data-age="60">
+              <span class="age-band">60대+</span>
+              <div class="age-body">
+                <strong>실손 · 간병·치매</strong>
+                <p>새 가입보다 유지와 정리가 중요합니다. 보험료 부담과 갱신 조건을 먼저 확인.</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <aside class="flow-card" aria-labelledby="flowTitle">
+          <p class="mini-label">보장의 흐름</p>
+          <h3 class="guide-title" id="flowTitle">진단에서 치료비까지</h3>
+          <ol class="flow-steps">
+            <li><span class="flow-era">초기</span><strong>진단비</strong><em>진단받으면 일시금</em></li>
+            <li><span class="flow-era">다음</span><strong>수술비</strong><em>수술 1회당 정액</em></li>
+            <li><span class="flow-era">다음</span><strong>항암·방사선·약물치료비</strong><em>치료 방식별 정액</em></li>
+            <li><span class="flow-era">다음</span><strong>암 주요치료비 (하이클래스)</strong><em>비급여 주요 치료비</em></li>
+            <li class="is-now"><span class="flow-era">지금</span><strong>비급여 통합치료비</strong><em>치료 전반을 한도로 보상</em></li>
+          </ol>
+          <p class="flow-foot">진단비는 치료 기간의 생활비, 치료비는 실제 치료비입니다. 진단비만으로는 치료비를 거의 못 받기 때문에 암·뇌심장은 진단과 치료를 같이 설계합니다. 위 표의 암·뇌심장 금액은 진단과 치료로 나눠 보여줍니다.</p>
+        </aside>
+      </div>
+
+      <p class="table-note">2026년 5세대 실손보험은 5월 6일 출시되어 4세대보다 보험료가 약 30% 낮고, 비중증 비급여 자기부담률은 50%로 높아졌습니다. 1·2세대 가입자는 11월 23일부터 5세대로 전환하면 3년간 보험료 50% 할인을 받을 수 있습니다(<a href="https://www.fsc.go.kr/po010107/86831?srchCtgry=&curPage=3&srchKey=&srchText=&srchBeginDt=&srchEndDt=" target="_blank" rel="noopener noreferrer">금융위원회</a>, <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148976084" target="_blank" rel="noopener noreferrer">정책브리핑</a>). 표의 순서는 일반적인 가이드이며, 개인의 건강 상태와 재무 상황에 따라 달라질 수 있습니다.</p>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="swap">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <h2>교체 검토</h2>
+        <p class="sec-desc">지금 가입한 계약에서 먼저 볼 것은 두 가지입니다. 질병보장이 갱신형인지, 사망보장이 종신형인지. 각각 무엇으로 바꾸면 되는지 숫자로 비교했습니다.</p>
+      </div>
+
+      <div class="swap-grid">
+        <article class="swap-card">
+          <p class="swap-kicker">01 문제 · 갱신형 건강보험</p>
+          <h3>질병 보장을 갱신형으로 들면, 낼 수 없는 순간이 옵니다</h3>
+          <p class="swap-lead">질병 보장은 평생 들고 가는 항목입니다. 갱신형은 그 평생을 계단으로 오릅니다Ọ</p>
+          <p class="swap-body">암·뇌·심장 진단비는 한 번 걸리면 끝나는 게 아니라 나이 들수록 필요해집니다. 그런데 갱신형은 갱신마다 나이와 위험률로 다시 매겨, 60대에 처음의 네 배, 80대에 일곱 배를 냅니다. 그때가 가장 필요한 시점이라 해지하기도 어렵습니다.</p>
+
+          <div class="vis vis-steps">
+            <p class="vis-title">갱신형 암진단비 3,000만 · 남자 40세 가입 · 월 보험료</p>
+            <div class="steps">
+              <div class="step"><span class="step-val">1.5만</span><div class="step-bar" style="height:23px"></div><span class="step-age">40세 가입</span></div>
+              <div class="step"><span class="step-val">6.4만</span><div class="step-bar" style="height:99px"></div><span class="step-age">60세 갱신</span></div>
+              <div class="step"><span class="step-val">10.9만</span><div class="step-bar step-bar--peak" style="height:169px"></div><span class="step-age">80세 갱신</span></div>
+            </div>
+            <p class="vis-note">같은 회사·같은 보장을 20년납 90세만기로 비교한 사례입니다. 갱신형은 초기 월 1만 4,700원에서 60세 6만 3,604원, 80세 10만 9,328원까지 올라 총납입이 4,542만 원, 비갱신형은 월 4만 1,320원 고정으로 1,073만 원입니다. 4배 넘게 벌어집니다.</p>
+          </div>
+
+          <div class="alt-block">
+            <p class="alt-kicker">교체안 · 비갱신형</p>
+            <h4>젊을 때 조금 더 내고, 나이 들어 0원으로</h4>
+            <p class="swap-body">비갱신형은 가입 시점에 보험료가 만기까지 확정됩니다. 20년납이면 40~60세에 고정액을 내고 끝나고, 60세 이후에는 한 푼도 내지 않으면서 90세·100세까지 보장이 남습니다. 처음엔 갱신형보다 비싸지만, 그 돈은 뒤에 오를 보험료를 미리 나눠 낸 것뿐입니다.</p>
+            <div class="vis vis-timeline">
+              <p class="vis-title">비갱신형 · 20년납 · 90세 만기 · 월 4.1만 원 고정</p>
+              <div class="tl-row">
+                <span class="tl-cap">보험료</span>
+                <div class="tl-track"><div class="tl-fill tl-pay" style="width:33%">40~60세 납입</div><span class="tl-rest">60세 이후 0원</span></div>
+              </div>
+              <div class="tl-row">
+                <span class="tl-cap">보장</span>
+                <div class="tl-track"><div class="tl-fill tl-cover" style="width:100%">40세 → 90세까지 3,000만 보장</div></div>
+              </div>
+            </div>
+            <ul class="swap-list">
+              <li>갱신형 특약이 섞여 있지 않은지 증권 담보별로 확인</li>
+              <li>예산이 부족하면 진단비를 낮추되 납입 기간은 늘리지 않기</li>
+              <li>건강이 좋을 때 갈아타기(나중엔 인수 거절 위험)</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="swap-card">
+          <p class="swap-kicker">02 문제 · 종신형 사망보험</p>
+          <h3>목적이 상속이 아닌데 종신을 들면 값이 문제가 됩니다</h3>
+          <p class="swap-lead">부재의 공백을 막는 게 목적이라면 정기형이 답입니다.</p>
+          <p class="swap-body">종신형은 평생 보장에 해지환급금까지 쌓아 상속·장례 대비에 맞습니다. 그런데 목적이 '내가 벌어야 할 시기에 내가 없어서 아이들·주택대출에 공백이 생기는 것'이라면, 필요한 건 그 시기만 덮는 보장입니다. 그걸 비싼 종신으로 덮으면 낼 수 있는 보장금액이 절반으로 줄어듭니다.</p>
+
+          <div class="vis vis-bars">
+            <p class="vis-title">30세 남자 · 사망보장 1억 · 20년납 · 월 보험료</p>
+            <div class="bar-row">
+              <span class="bar-label">종신형</span>
+              <div class="bar-track"><div class="bar-fill bar-fill--clay" style="width:100%"></div></div>
+              <span class="bar-val"><b>24.8만</b></span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">정기형 20년</span>
+              <div class="bar-track"><div class="bar-fill" style="width:3.2%"></div></div>
+              <span class="bar-val">0.8만</span>
+            </div>
+            <p class="vis-note">삼성생명 공시 예시로 31배 차이입니다. 20년 총납입은 5,952만 원과 192만 원. 같은 예산 24만 원이면 종신은 1억, 정기형은 3억을 덮습니다. 단 종신은 중도 해지 시 환급금이 거의 없는 무해약환급금형 기준입니다.</p>
+          </div>
+
+          <div class="alt-block">
+            <p class="alt-kicker">교체안 · 정기형</p>
+            <h4>정한 기간만 덮고 깔끔하게 끝납니다</h4>
+            <p class="swap-body">정기형은 만기를 정해 그 기간에만 사망보장을 줍니다. 자녀가 5살이면 20년 만기로 25살까지 맞추고, 그 안에 대출도 갚고 아이도 키웁니다. 20년이 지나면 딱 끝나고 보험료도 안 냅니다. 만기를 90세·100세로 늘리면 보장은 길어지고 보험료는 올라갑니다.</p>
+            <div class="vis vis-timeline">
+              <p class="vis-title">정기형 20년 만기 · 가입 30세 · 20년납 · 월 8,000원</p>
+              <div class="tl-block">
+                <p class="tl-head">자녀가 5살이면 25살까지 맞춰 끝납니다</p>
+                <div class="tl-row">
+                  <span class="tl-cap">보험료</span>
+                  <div class="tl-track"><div class="tl-fill tl-pay" style="width:33%">30~50세 납입</div><span class="tl-rest">50세 이후 0원</span></div>
+                </div>
+                <div class="tl-row">
+                  <span class="tl-cap">보장</span>
+                  <div class="tl-track"><div class="tl-fill tl-cover tl-cover--short" style="width:33%">30~50세 보장</div><span class="tl-rest">50세 만기 · 이후 보장 없음</span></div>
+                </div>
+              </div>
+              <p class="vis-note">만기까지 사시면 순수보장형은 돌려받는 돈이 없습니다. 그게 상속보다 '공백 대비'에 맞는 이유입니다.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="swap-card">
+          <p class="swap-kicker">03 문제 · 간편심사</p>
+          <h3>건강 상태를 깊게 묻지 않는 대신, 값이 붙습니다</h3>
+          <p class="swap-lead">가입 문턱은 낮지만 그 값은 보험료와 감액으로 돌아옵니다.</p>
+          <p class="swap-body">고지 항목을 3개 안팎으로 줄이고 투약 이력을 묻지 않는 대십니다. 같은 보장이라도 표준심사보다 값이 붙고, 가입 후 1~2년 안에 진단되면 절반만 주는 감액 기간이 붙는 상품이 흔합니다. 건강이 좋아졌다면 계속 들고 있을 이유가 줄어듭니다.</p>
+
+          <div class="vis vis-bars">
+            <p class="vis-title">같은 암진단특약 5,000만 · 남자 50세 · 20년만기 전기납</p>
+            <div class="bar-row">
+              <span class="bar-label">표준심사</span>
+              <div class="bar-track"><div class="bar-fill" style="width:69%"></div></div>
+              <span class="bar-val">6.7만</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">간편심사</span>
+              <div class="bar-track"><div class="bar-fill bar-fill--clay" style="width:100%"></div></div>
+              <span class="bar-val"><b>9.7만</b></span>
+            </div>
+            <p class="vis-note">금융감독원 2024년 공개 사례(한 회사 같은 특약)로 1.45배, 20년이면 714만 원을 더 냅니다. 상품에 따라 차이는 1.1배에서 2배까지 벌어집니다.</p>
+          </div>
+
+          <div class="alt-block">
+            <p class="alt-kicker">재검토 · 표준심사 재가입</p>
+            <p class="swap-body">간편으로 들었어도 건강이 호전됐다면 표준심사로 갈아탈 수 있는지 저울질해야 합니다. 감액 기간이 끝난 시점과 건강검진·투약 이력을 기준으로 보세요.</p>
+            <ul class="swap-list">
+              <li>고지 항목 수와 감액 기간(1~2년, 50% 지급)</li>
+              <li>같은 보장을 표준심사로 들 때와의 보험료 차이</li>
+              <li>지금 건강 상태로 표준심사 재가입이 되는지</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="swap-caution"><p><strong>전환 전 확인</strong>새 계약이 승인된 뒤 기존 계약을 정리하는 순서가 안전합니다. 해지환급금 손실과 재가입 인수 조건을 먼저 확인하세요.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <p class="foot-brand">보험 상담 워크시트</p>
+    <p class="foot-note">이 페이지는 상담을 돕기 위한 일반적인 가이드입니다. 특정 상품의 가입 권유나 계약 검토를 대체하지 않으며, 실제 가입 전에는 약관과 보장 조건을 확인하세요.</p>
+  </div>
+</footer>
+
+<script src="./app.js?v=24" defer></script>
+</body>
+</html>
